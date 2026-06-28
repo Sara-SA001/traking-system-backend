@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "Tracking System API - Quick Start",
+    "_postman_id": "tracking-system-api-quick-start",
+    "description": "البدء السريع - Quick Start Guide - 5 دقائق لاختبار الـ API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "default"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "courseId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "sectionId",
+      "value": "",
+      "type": "default"
+    }
+  ],
+  "item": [
+    {
+      "name": "⚡ 1️⃣ STEP 1: Register Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123456\",\n  \"fullName\": \"Admin User\",\n  \"role\": \"ADMIN\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "protocol": "http",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "register"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "⚡ 2️⃣ STEP 2: Login Admin (Save Token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123456\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "protocol": "http",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// احفظ التوكن",
+              "var token = pm.response.json().access_token;",
+              "pm.environment.set('token', token);",
+              "console.log('✅ Token saved: ' + token.substring(0, 20) + '...');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚡ 3️⃣ STEP 3: Create Course",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"CS101\",\n  \"name\": \"Computer Science 101\",\n  \"credits\": 3\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/courses",
+          "protocol": "http",
+          "host": ["{{baseUrl}}"],
+          "path": ["courses"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// احفظ معرف المقرر",
+              "var courseId = pm.response.json().id;",
+              "pm.environment.set('courseId', courseId);",
+              "console.log('✅ Course ID saved: ' + courseId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚡ 4️⃣ STEP 4: Create Section",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Section A\",\n  \"semester\": \"1\",\n  \"academicYear\": \"2024/2025\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/sections",
+          "protocol": "http",
+          "host": ["{{baseUrl}}"],
+          "path": ["sections"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// احفظ معرف القسم",
+              "var sectionId = pm.response.json().id;",
+              "pm.environment.set('sectionId', sectionId);",
+              "console.log('✅ Section ID saved: ' + sectionId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚡ 5️⃣ STEP 5: Get All Courses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/courses",
+          "protocol": "http",
+          "host": ["{{baseUrl}}"],
+          "path": ["courses"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "⚡ 6️⃣ STEP 6: Get All Sections",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/sections",
+          "protocol": "http",
+          "host": ["{{baseUrl}}"],
+          "path": ["sections"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "⚡ 7️⃣ STEP 7: Test Error - No Token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/courses",
+          "protocol": "http",
+          "host": ["{{baseUrl}}"],
+          "path": ["courses"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// يجب أن نحصل على 401 Unauthorized",
+              "pm.test('✅ No token returns 401', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

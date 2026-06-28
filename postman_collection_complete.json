@@ -1,0 +1,940 @@
+{
+  "info": {
+    "name": "Tracking System API - Complete",
+    "_postman_id": "tracking-system-api-complete",
+    "description": "مجموعة Postman الشاملة لاختبار نظام تتبع الحضور\nComplete Postman collection for tracking system API testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "default"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "teacherToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "studentToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "courseId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "sectionId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "studentId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "teacherId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "default"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Register - Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123456\",\n  \"fullName\": \"Admin User\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "تسجيل حساب مسؤول جديد"
+          },
+          "response": []
+        },
+        {
+          "name": "Register - Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"teacher@example.com\",\n  \"password\": \"Teacher@123456\",\n  \"fullName\": \"Teacher User\",\n  \"role\": \"TEACHER\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "تسجيل حساب معلم جديد"
+          },
+          "response": []
+        },
+        {
+          "name": "Register - Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"Student@123456\",\n  \"fullName\": \"Student User\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "تسجيل حساب طالب جديد"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "دخول حساب المسؤول - احفظ التوكن في متغير adminToken"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"teacher@example.com\",\n  \"password\": \"Teacher@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "دخول حساب المعلم - احفظ التوكن في متغير teacherToken"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"Student@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "دخول حساب الطالب - احفظ التوكن في متغير studentToken"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📚 Courses",
+      "item": [
+        {
+          "name": "Create Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CS101\",\n  \"name\": \"Introduction to Computer Science\",\n  \"credits\": 3,\n  \"description\": \"Fundamentals of computer science\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/courses",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["courses"]
+            },
+            "description": "إنشاء مقرر جديد (ADMIN فقط) - احفظ courseId"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Courses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["courses"]
+            },
+            "description": "الحصول على جميع المقررات"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses/{{courseId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["courses", "{{courseId}}"]
+            },
+            "description": "الحصول على مقرر بواسطة المعرف"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Course",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Introduction to Computer Science - Updated\",\n  \"description\": \"Updated description\",\n  \"credits\": 4\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/courses/{{courseId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["courses", "{{courseId}}"]
+            },
+            "description": "تحديث مقرر (ADMIN فقط)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Course",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses/{{courseId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["courses", "{{courseId}}"]
+            },
+            "description": "حذف مقرر (ADMIN فقط)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🎓 Sections",
+      "item": [
+        {
+          "name": "Create Section",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Section A\",\n  \"semester\": \"1\",\n  \"academicYear\": \"2024/2025\",\n  \"room\": \"Room 101\",\n  \"schedule\": \"Sunday & Tuesday 09:00-11:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sections",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["sections"]
+            },
+            "description": "إنشاء قسم جديد (ADMIN فقط) - احفظ sectionId"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Sections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sections",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["sections"]
+            },
+            "description": "الحصول على جميع الأقسام"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Section by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sections/{{sectionId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["sections", "{{sectionId}}"]
+            },
+            "description": "الحصول على قسم بواسطة المعرف"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Section",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Section A - Updated\",\n  \"schedule\": \"Sunday & Tuesday 10:00-12:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sections/{{sectionId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["sections", "{{sectionId}}"]
+            },
+            "description": "تحديث قسم (ADMIN فقط)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Section",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sections/{{sectionId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["sections", "{{sectionId}}"]
+            },
+            "description": "حذف قسم (ADMIN فقط)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 Students",
+      "item": [
+        {
+          "name": "Create Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"STU001\",\n  \"fullName\": \"Ahmed Mohammed\",\n  \"nationalId\": \"12345678901\",\n  \"email\": \"ahmed@example.com\",\n  \"phone\": \"0123456789\",\n  \"major\": \"Computer Science\",\n  \"semester\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["students"]
+            },
+            "description": "إنشاء طالب جديد (ADMIN فقط) - احفظ studentId"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["students"]
+            },
+            "description": "الحصول على جميع الطلاب"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{studentId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "{{studentId}}"]
+            },
+            "description": "الحصول على طالب بواسطة المعرف"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Student",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0987654321\",\n  \"semester\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/students/{{studentId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "{{studentId}}"]
+            },
+            "description": "تحديث بيانات الطالب (ADMIN فقط)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Student",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{studentId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "{{studentId}}"]
+            },
+            "description": "حذف طالب (ADMIN فقط)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 Teachers",
+      "item": [
+        {
+          "name": "Assign Teacher to Section",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teacherId\": \"TEACH001\",\n  \"sectionId\": \"{{sectionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/teachers/assign",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["teachers", "assign"]
+            },
+            "description": "تعيين معلم لقسم (ADMIN فقط)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Teachers by Section",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teachers/section/{{sectionId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["teachers", "section", "{{sectionId}}"]
+            },
+            "description": "الحصول على المعلمين المسؤولين عن قسم"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📝 Enrollments",
+      "item": [
+        {
+          "name": "Create Enrollment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"sectionId\": \"{{sectionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/enrollments",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["enrollments"]
+            },
+            "description": "تسجيل طالب في قسم (ADMIN فقط)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Enrollments by Section",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrollments/section/{{sectionId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["enrollments", "section", "{{sectionId}}"]
+            },
+            "description": "الحصول على جميع الطلاب المسجلين في قسم"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Enrollments by Student",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrollments/student/{{studentId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["enrollments", "student", "{{studentId}}"]
+            },
+            "description": "الحصول على جميع الأقسام المسجل فيها الطالب"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "✅ Attendance",
+      "item": [
+        {
+          "name": "Mark Attendance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"arrivalTime\": \"2024-06-14T09:00:00Z\",\n  \"notes\": \"حاضر في الوقت المحدد\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{sectionId}}/mark",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "{{sectionId}}", "mark"]
+            },
+            "description": "تسجيل حضور طالب (TEACHER فقط)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Section Attendance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{sectionId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "{{sectionId}}"]
+            },
+            "description": "الحصول على سجل الحضور لقسم"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Section Attendance by Date",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{sectionId}}?date=2024-06-14",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "{{sectionId}}"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2024-06-14"
+                }
+              ]
+            },
+            "description": "الحصول على سجل الحضور لقسم في تاريخ محدد"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Today's Attendance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{sectionId}}/today",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "{{sectionId}}", "today"]
+            },
+            "description": "الحصول على سجل الحضور لليوم الحالي"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Settings",
+      "item": [
+        {
+          "name": "Get Settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/settings",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings"]
+            },
+            "description": "الحصول على إعدادات النظام"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"setting_name\",\n  \"value\": \"new_value\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/settings",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings"]
+            },
+            "description": "تحديث إعدادات النظام (ADMIN فقط)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👥 Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "الحصول على جميع المستخدمين (ADMIN فقط)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "الحصول على مستخدم بواسطة المعرف"
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Updated Name\",\n  \"email\": \"updated@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "تحديث بيانات المستخدم (ADMIN فقط)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "protocol": "http",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "حذف مستخدم (ADMIN فقط)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

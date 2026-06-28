@@ -1,0 +1,225 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+  // output = "../generated/prisma"   ← تم إزالته للإعداد الافتراضي
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  fullName  String
+  role      Role     @default(TEACHER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  admin   Admin?
+  teacher Teacher?
+  student Student?
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+model Admin {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Teacher {
+  id           String           @id @default(cuid())
+  userId       String           @unique
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeId   String?          @unique
+  department   String?
+  sections     SectionTeacher[]
+  examSessions ExamSession[]
+}
+
+model Student {
+  id         String  @id @default(cuid())
+  studentId  String  @unique
+  fullName   String
+  nationalId String? @unique
+  phone      String?
+  major      String?
+  semester   Int?
+  userId     String? @unique
+  user       User?   @relation(fields: [userId], references: [id])
+
+  enrollments Enrollment[]
+  attendances Attendance[]
+  examRecords ExamRecord[]
+}
+
+// ====================== جديد: Session Model ======================
+model Session {
+  id        String  @id @default(cuid())
+  sectionId String
+  section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  title     String // مثلاً: "محاضرة أسبوع 6 - المصفوفات"
+  date      DateTime  @default(now())
+  startTime DateTime?
+  endTime   DateTime?
+  isActive  Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attendances     Attendance[]
+  sectionTeachers SectionTeacher[] // إذا أردت ربط معين
+}
+
+// باقي الموديلات (Course, Section, Attendance, Exam...) 
+model Course {
+  id             String          @id @default(cuid())
+  code           String          @unique
+  name           String
+  credits        Int
+  description    String?
+  isActive       Boolean         @default(true)
+  courseSections CourseSection[]
+}
+
+model Section {
+  id           String @id @default(cuid())
+  name         String
+  semester     String
+  academicYear String
+  room         String
+  schedule     Json? // ← سنستخدم Json للمرونة
+
+  // علاقات
+  courseSections  CourseSection[]
+  sectionTeachers SectionTeacher[]
+  enrollments     Enrollment[]
+  sessions        Session[]
+  examSessions    ExamSession[]
+
+  @@unique([name, semester, academicYear])
+}
+
+model CourseSection {
+  id        String  @id @default(cuid())
+  courseId  String
+  sectionId String
+  course    Course  @relation(fields: [courseId], references: [id])
+  section   Section @relation(fields: [sectionId], references: [id])
+
+  @@unique([courseId, sectionId])
+}
+
+model SectionTeacher {
+  id        String   @id @default(cuid())
+  sectionId String
+  teacherId String
+  section   Section  @relation(fields: [sectionId], references: [id])
+  teacher   Teacher  @relation(fields: [teacherId], references: [id])
+  session   Session? @relation(fields: [sessionId], references: [id])
+  sessionId String?
+
+  @@unique([sectionId, teacherId])
+}
+
+model Enrollment {
+  id        String  @id @default(cuid())
+  studentId String
+  sectionId String
+  student   Student @relation(fields: [studentId], references: [id])
+  section   Section @relation(fields: [sectionId], references: [id])
+
+  @@unique([studentId, sectionId])
+}
+
+model Attendance {
+  id        String @id @default(cuid())
+  sessionId String
+  studentId String
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id])
+
+  status      AttendanceStatus @default(PRESENT)
+  arrivalTime DateTime?
+  lateMinutes Int?             @default(0)
+  notes       String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([sessionId, studentId])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+}
+
+model ExamSession {
+  id        String     @id @default(cuid())
+  sectionId String
+  teacherId String
+  title     String
+  examDate  DateTime   @db.Date
+  startTime DateTime?
+  endTime   DateTime?
+  status    ExamStatus @default(UPCOMING)
+  room      String?
+  notes     String?
+  createdAt DateTime   @default(now())
+
+  section Section      @relation(fields: [sectionId], references: [id])
+  teacher Teacher      @relation(fields: [teacherId], references: [id])
+  records ExamRecord[]
+}
+
+enum ExamStatus {
+  UPCOMING
+  ONGOING
+  FINISHED
+  CANCELLED
+}
+
+model ExamRecord {
+  id            String           @id @default(cuid())
+  examSessionId String
+  studentId     String
+  arrivedAt     DateTime?
+  submittedAt   DateTime?
+  lateMinutes   Int              @default(0)
+  status        ExamRecordStatus @default(ABSENT)
+  cheating      Boolean          @default(false)
+  warning       Boolean          @default(false)
+  notes         String?
+
+  examSession ExamSession @relation(fields: [examSessionId], references: [id])
+  student     Student     @relation(fields: [studentId], references: [id])
+
+  @@unique([examSessionId, studentId])
+}
+
+enum ExamRecordStatus {
+  PRESENT
+  LATE
+  ABSENT
+  SUBMITTED
+}
+
+model Setting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
