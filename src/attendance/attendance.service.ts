@@ -123,6 +123,20 @@ export class AttendanceService {
     };
   }
 
+  async findByStudent(studentId: string) {
+    return this.prisma.attendance.findMany({
+      where: { studentId },
+      include: {
+        session: {
+          include: {
+            section: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   async getTodayAttendance(sectionId: string) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -135,12 +149,12 @@ export class AttendanceService {
           sectionId,
           date: {
             gte: today,
-            lt: tomorrow
-          }
-        }
+            lt: tomorrow,
+          },
+        },
       },
       include: { student: true },
-      orderBy: { student: { fullName: 'asc' } }
+      orderBy: { student: { fullName: 'asc' } },
     });
   }
 }

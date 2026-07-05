@@ -5,23 +5,18 @@ import { UpdateStudentDto } from './dto/update-student.dto';
 
 @Injectable()
 export class StudentsService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async create(createStudentDto: CreateStudentDto, userId?: string) {
     const { studentId, ...data } = createStudentDto;
 
-    // التحقق + Upsert (تحديث إذا موجود)
-    return this.prisma.student.upsert({
-      where: { studentId },
-      update: {
-        fullName: data.fullName,
-        nationalId: data.nationalId,
-        phone: data.phone,
-        major: data.major,
-        semester: data.semester,
-        ...(userId && { user: { connect: { id: userId } } }),
-      },
-      create: {
+    const existing = await this.prisma.student.findUnique({ where: { studentId } });
+    if (existing) {
+      throw new ConflictException(`Student with ID ${studentId} already exists`);
+    }
+
+    return this.prisma.student.create({
+      data: {
         studentId,
         fullName: data.fullName,
         nationalId: data.nationalId,
@@ -33,7 +28,6 @@ export class StudentsService {
       include: { user: true }
     });
   }
-
 
   async createMany(createManyDto: CreateStudentDto[]) {
     const results: any[] = [];
@@ -63,37 +57,51 @@ export class StudentsService {
   async findAll() {
     return this.prisma.student.findMany({
       orderBy: { fullName: 'asc' },
+      include: {
+        user: {
+          select: { email: true }
+        }
+      }
     });
   }
 
   async findOne(id: string) {
-    const student = await this.prisma.student.findUnique({ where: { id } });
+    const student = await this.prisma.student.findUnique({
+      where: { id },
+      include: {
+        user: { select: { email: true } }
+      }
+    });
+    if (!student) throw new NotFoundException('Student not found');
+    return student;
+  }
+
+  async findByUserId(userId: string) {
+    const student = await this.prisma.student.findUnique({
+      where: { userId },
+      include: {
+        user: { select: { email: true } }
+      }
+    });
     if (!student) throw new NotFoundException('Student not found');
     return student;
   }
 
   async update(id: string, updateStudentDto: UpdateStudentDto) {
-    const student = await this.findOne(id);
-
     const { email, ...studentData } = updateStudentDto;
 
-    const updateData: any = {
-      ...studentData,
-    };
+    const updatePayload: any = { ...studentData };
 
-    // If email is provided, update the associated user
-    if (email && student.userId) {
-      updateData.user = {
-        update: {
-          email,
-        },
+    if (email) {
+      updatePayload.user = {
+        update: { email }
       };
     }
 
     return this.prisma.student.update({
       where: { id },
-      data: updateData,
-      include: { user: true },
+      data: updatePayload,
+      include: { user: true }
     });
   }
 

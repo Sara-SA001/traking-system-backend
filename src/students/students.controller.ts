@@ -5,6 +5,7 @@ import { UpdateStudentDto } from './dto/update-student.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @Controller('students')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -22,6 +23,11 @@ export class StudentsController {
 createMany(@Body() dtos: CreateStudentDto[]) {
   return this.studentsService.createMany(dtos);
 }
+
+  @Get('me')
+  getProfile(@CurrentUser() user: any) {
+    return this.studentsService.findByUserId(user.id);
+  }
 
   @Get()
   findAll() {

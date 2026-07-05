@@ -32,6 +32,12 @@ export class AttendanceController {
     return this.attendanceService.getTodayAttendance(sectionId);
   }
 
+  @Get('student/:studentId')
+  @Roles('STUDENT', 'TEACHER', 'ADMIN')
+  getStudentAttendance(@Param('studentId') studentId: string) {
+    return this.attendanceService.findByStudent(studentId);
+  }
+
   @Get(':sectionId')
   getSectionAttendance(
     @Param('sectionId') sectionId: string,
